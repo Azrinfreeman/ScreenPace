@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Edit global hotkeys: click the key box and press the combination you want.</summary>
 internal sealed class HotkeysForm : DialogShell

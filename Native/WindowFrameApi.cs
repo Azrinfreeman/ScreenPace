@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace HzSwitcher.Native;
+namespace ScreenPace.Native;
 
 internal readonly record struct WindowMenuCommand(string Text, uint Id, bool Enabled, bool Checked,
     bool Separator, WindowMenuCommand[] Children);
@@ -49,7 +49,7 @@ internal static class WindowFrameApi
     public static bool ShowOriginalMenu(IntPtr hwnd)
     {
         // WM_CONTEXTMENU is ignored by the default procedure outside the caption (e.g. resize edges).
-        // Ask for the system menu directly, after the HzSwitcher popup has released menu mode.
+        // Ask for the system menu directly, after the ScreenPace popup has released menu mode.
         SetForegroundWindow(hwnd);
         return PostMessage(hwnd, 0x112, new IntPtr(0xF100), new IntPtr(' ')); // SC_KEYMENU: native Alt+Space menu
     }

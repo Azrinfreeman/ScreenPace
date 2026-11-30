@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using HzSwitcher.Services;
+using ScreenPace.Services;
 
-namespace HzSwitcher.Native;
+namespace ScreenPace.Native;
 
 internal sealed class WindowApi : IWindowApi
 {

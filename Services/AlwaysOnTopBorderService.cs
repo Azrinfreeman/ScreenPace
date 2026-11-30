@@ -1,7 +1,7 @@
-using HzSwitcher.Native;
-using HzSwitcher.UI;
+using ScreenPace.Native;
+using ScreenPace.UI;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 internal sealed class AlwaysOnTopBorderService : IDisposable
 {

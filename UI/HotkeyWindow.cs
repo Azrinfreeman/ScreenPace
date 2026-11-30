@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Message-only window that owns the global hotkeys.</summary>
 internal sealed class HotkeyWindow : NativeWindow, IDisposable

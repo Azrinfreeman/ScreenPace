@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace HzSwitcher.Native;
+namespace ScreenPace.Native;
 
 internal static class InputApi
 {

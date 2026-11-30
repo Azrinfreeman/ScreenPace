@@ -22,7 +22,7 @@ internal sealed class DemoBrightness
     public event Action Changed;
     public int Level = 70;
     public bool IsSupported => true;
-    public BrightnessMode Mode => BrightnessMode.Hardware;
+    public BrightnessMode Mode { get; set; } = BrightnessMode.Hardware;
     public string Key => "Demo monitor";
     public int Get() => Level;
     public void Change(int value) { Level = value; Changed?.Invoke(); }
@@ -71,18 +71,13 @@ internal static class Capture
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr handle, int index);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr handle, int index, int value);
     static string Output;
+    static float CaptureScale = 2;
     static readonly Dictionary<string, object> Layout = new();
     static IEnumerable<Control> All(Control root) => new[] { root }.Concat(root.Controls.Cast<Control>().SelectMany(All));
     static void Settle(Control root)
     {
         for (int pass = 0; pass < 4; pass++)
         {
-            foreach (var stack in All(root).OfType<LayoutStack>())
-            {
-                int width = Math.Max(1, stack.ClientSize.Width - stack.Padding.Horizontal);
-                foreach (Control child in stack.Controls)
-                    child.MinimumSize = new Size(Math.Max(1, width - child.Margin.Horizontal), child.MinimumSize.Height);
-            }
             foreach (Control control in All(root).Reverse()) control.PerformLayout();
         }
     }
@@ -99,8 +94,8 @@ internal static class Capture
         form.Show(); // Zero-opacity, non-activating capture surface; never visible on the desktop.
         form.AutoScaleMode = AutoScaleMode.None;
         var fonts = All(form).Select(c => (Control: c, Font: c.Font)).ToArray();
-        form.Scale(new SizeF(2, 2));
-        foreach (var item in fonts) item.Control.Font = new Font(item.Font.FontFamily, item.Font.Size * 2, item.Font.Style);
+        form.Scale(new SizeF(CaptureScale, CaptureScale));
+        foreach (var item in fonts) item.Control.Font = new Font(item.Font.FontFamily, item.Font.Size * CaptureScale, item.Font.Style);
         form.CreateControl();
         Settle(form);
     }
@@ -133,7 +128,9 @@ internal static class Capture
         Log.Dir = Path.Combine(Output, "isolated-demo-settings");
         Application.SetHighDpiMode(HighDpiMode.DpiUnaware);
         Application.EnableVisualStyles();
-        typeof(Theme).GetField("_accent", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, Color.FromArgb(0x4F, 0x8C, 0xFF));
+        Theme.SetAccent(Theme.FromOklch(0.68, 0.15, 258));
+        if (args.Contains("--desktop-qa")) { CaptureQa(desktopOnly: true); return; }
+        if (args.Contains("--qa")) { CaptureQa(); return; }
         var app = new TrayApp();
         using var main = new MainForm(app); app.Main = main;
         Prepare(main);
@@ -165,8 +162,40 @@ internal static class Capture
             Theme.Apply(notes); Prepare(notes); Save(notes,"notes");
         }
         File.WriteAllText(Path.Combine(Output, "layout.json"), JsonSerializer.Serialize(Layout, new JsonSerializerOptions { WriteIndented = true }));
-        File.WriteAllText(Path.Combine(Output, "brand.json"), JsonSerializer.Serialize(new { font = Theme.FontFamilyName, accent = "#4F8CFF", captureScale = 2, productionUi = true, simulatedDeviceState = true, visibleDesktopWindows = false }));
+        File.WriteAllText(Path.Combine(Output, "brand.json"), JsonSerializer.Serialize(new { font = Theme.FontFamilyName, accent = ColorTranslator.ToHtml(Theme.Accent),
+            bg = ColorTranslator.ToHtml(Theme.Bg), surface = ColorTranslator.ToHtml(Theme.Surface), raised = ColorTranslator.ToHtml(Theme.SurfaceRaised),
+            text = ColorTranslator.ToHtml(Theme.Text), muted = ColorTranslator.ToHtml(Theme.TextMuted), green = ColorTranslator.ToHtml(Theme.Saver), border = ColorTranslator.ToHtml(Theme.Border),
+            captureScale = 2, productionUi = true, simulatedDeviceState = true, visibleDesktopWindows = false }));
         main.AllowClose = true;
         Console.WriteLine("Production UI rendered using transparent non-activating capture surfaces; no visible desktop windows or hardware writes.");
+    }
+
+    static void CaptureQa(bool desktopOnly = false)
+    {
+        string root = Output;
+        foreach (var (name, accent) in new[] { ("blue", Color.Blue), ("red", Color.Red), ("yellow", Color.Yellow), ("dark", Color.FromArgb(0,5,16)) })
+        foreach (float scale in new[] { 1f, 1.5f })
+        {
+            if (desktopOnly && name != "blue") continue;
+            CaptureScale = scale;
+            Output = Path.Combine(root, name + "-" + (int)(scale * 100)); Directory.CreateDirectory(Output);
+            Theme.SetAccent(accent);
+            var app = new TrayApp();
+            using var main = new MainForm(app); app.Main = main; Prepare(main);
+            for (int page = 0; page < 4; page++) { Page(main, page); Save(main, "page" + page); }
+            Page(main, 0); app.Brightness.Mode = BrightnessMode.Software; main.RefreshAll(); Save(main, "software");
+            app.Pause.Pause(null); main.RefreshAll(); Save(main, "paused-display"); Page(main, 1); Save(main, "paused-automation"); app.Pause.Resume();
+            foreach (Form dialog in new Form[] { new ProfilesForm(app.Settings, app.Display.GetSupportedHz()), new PresetsForm(app.Settings, app.Display.GetSupportedHz()),
+                new HotkeysForm(app.Settings, app.Display.GetSupportedHz()), new SettingsForm(app.Settings, app.Display.GetSupportedHz()), new AlwaysOnTopSettingsForm(app) })
+            { using (dialog) { Prepare(dialog); Save(dialog, dialog.GetType().Name); } }
+            foreach (int size in new[] { 16, 32 })
+            foreach (var (state, tone, paused) in new[] { ("profile", Theme.Accent, false), ("saver", Theme.Saver, false), ("paused", Theme.Warn, true) })
+            { using var icon = TrayIconRenderer.Render("240", tone, paused, size); icon.Save(Path.Combine(Output, state + size + ".png")); }
+            using var menu = new ContextMenuStrip { Renderer = new ThemedMenuRenderer(), BackColor = Theme.Surface, ForeColor = Theme.Text, Font = Theme.Font() };
+            menu.Items.Add(new ToolStripMenuItem("120 Hz") { Checked = true }); menu.Items.Add("Pause automation"); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("Exit app");
+            menu.PerformLayout(); menu.CreateControl(); using var bitmap = new Bitmap(menu.Width, menu.Height); menu.DrawToBitmap(bitmap, menu.ClientRectangle); bitmap.Save(Path.Combine(Output, "menu.png"));
+            main.AllowClose = true;
+        }
+        Console.WriteLine($"Captured production controls with {(desktopOnly ? 1 : 4)} accent(s) at 100% and 150% layout scales, plus 16/32 px tray icons. No control-width overrides were applied. OS DPI and high-contrast settings were unchanged.");
     }
 }

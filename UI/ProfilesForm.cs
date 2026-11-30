@@ -1,8 +1,8 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI.Controls;
 using System.Diagnostics;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Per-app refresh-rate profiles.</summary>
 internal sealed class ProfilesForm : DialogShell

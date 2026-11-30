@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 internal static class Gfx
 {

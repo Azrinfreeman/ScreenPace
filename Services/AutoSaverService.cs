@@ -1,7 +1,7 @@
-using HzSwitcher.Native;
+using ScreenPace.Native;
 using Microsoft.Win32;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 public enum SaverState { Active, Saver }
 

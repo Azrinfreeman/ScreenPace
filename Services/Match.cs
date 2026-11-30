@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 internal static class Match
 {

@@ -1,3 +1,6 @@
-Pin/unpin WAV cues are original, project-owned synthesized sine tones generated for HzSwitcher.
-Mono PCM, 22050 Hz, 16 bit. Pin: 660/880 Hz; unpin: 880/550 Hz; 100 ms total, sine-squared envelope.
-No third-party recordings or samples are used.
+# ScreenPace sound credits
+
+The project owns the original synthesized sine tones in [pin.wav](pin.wav) and [unpin.wav](unpin.wav). Both files use 16-bit mono PCM at 22,050 Hz and last 100 ms with a sine-squared envelope.
+
+- Pin uses 660 and 880 Hz.
+- Unpin uses 880 and 550 Hz.

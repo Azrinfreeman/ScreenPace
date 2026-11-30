@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Specialist saver timings and video/game detection lists.</summary>
 internal sealed class SettingsForm : DialogShell
@@ -32,7 +32,7 @@ internal sealed class SettingsForm : DialogShell
         Finish();
     }
 
-    private static TextBox Multi(string name) => new() { Multiline = true, ScrollBars = ScrollBars.Vertical, Height = 72, AccessibleName = name };
+    private static TextBox Multi(string name) => new() { Multiline = true, AutoSize = false, ScrollBars = ScrollBars.Vertical, Height = 72, AccessibleName = name };
 
     private static void AddList(LayoutStack stack, string title, TextBox input)
     {

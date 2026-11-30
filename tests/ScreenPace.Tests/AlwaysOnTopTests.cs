@@ -1,8 +1,8 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI;
+using ScreenPace.Services;
+using ScreenPace.UI;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 public class AlwaysOnTopTests
 {
@@ -18,10 +18,10 @@ public class AlwaysOnTopTests
             try
             {
                 var window = new NativeWindow();
-                window.CreateHandle(new CreateParams { Caption = "HzSwitcher native test", ClassName = "STATIC",
+                window.CreateHandle(new CreateParams { Caption = "ScreenPace native test", ClassName = "STATIC",
                     Style = unchecked((int)0x90000000), ExStyle = 0x08000080,
                     X = -32000, Y = -32000, Width = 300, Height = 200 });
-                using var api = new HzSwitcher.Native.WindowApi();
+                using var api = new ScreenPace.Native.WindowApi();
                 var handle = window.Handle;
                 var before = api.Inspect(handle);
                 Assert.NotNull(before);
@@ -240,7 +240,7 @@ public class AlwaysOnTopTests
     [Fact]
     public void MouseGesturePairsReleaseDespiteShiftReleaseOrDisable()
     {
-        var gesture = new HzSwitcher.Native.MouseGesture();
+        var gesture = new ScreenPace.Native.MouseGesture();
         Assert.False(gesture.Process(true, false, false, true, false, true));
         Assert.False(gesture.Process(true, false, true, true, true, true));
         Assert.False(gesture.Process(true, false, false, true, true, false));
@@ -259,8 +259,8 @@ public class AlwaysOnTopTests
         var frame = new System.Drawing.Rectangle(-1500, 100, 900, 600);
         var monitor = new System.Drawing.Rectangle(-1920, 0, 1920, 1080);
         Assert.Equal(new System.Drawing.Rectangle(-1506, 94, 912, 612),
-            HzSwitcher.Native.WindowGeometry.OutlineBounds(frame, monitor, 6, false));
-        Assert.Equal(monitor, HzSwitcher.Native.WindowGeometry.OutlineBounds(monitor, monitor, 6, true));
+            ScreenPace.Native.WindowGeometry.OutlineBounds(frame, monitor, 6, false));
+        Assert.Equal(monitor, ScreenPace.Native.WindowGeometry.OutlineBounds(monitor, monitor, 6, true));
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public class AlwaysOnTopTests
     {
         foreach (var name in new[] { "pin", "unpin" })
         {
-            using var stream = typeof(AlwaysOnTopService).Assembly.GetManifestResourceStream($"HzSwitcher.Assets.{name}.wav");
+            using var stream = typeof(AlwaysOnTopService).Assembly.GetManifestResourceStream($"ScreenPace.Assets.{name}.wav");
             Assert.NotNull(stream);
             using var reader = new BinaryReader(stream);
             Assert.Equal("RIFF", new string(reader.ReadChars(4)));
@@ -288,10 +288,10 @@ public class AlwaysOnTopTests
         var thread = new Thread(() =>
         {
             var target = new NativeWindow(); var higher = new NativeWindow();
-            using var api = new HzSwitcher.Native.WindowApi();
+            using var api = new ScreenPace.Native.WindowApi();
             try
             {
-                var cp = new CreateParams { Caption = "HzSwitcher overlay test", ClassName = "STATIC",
+                var cp = new CreateParams { Caption = "ScreenPace overlay test", ClassName = "STATIC",
                     Style = unchecked((int)0x90000000), ExStyle = 0x08000080,
                     X = -32000, Y = -32000, Width = 300, Height = 200 };
                 target.CreateHandle(cp); higher.CreateHandle(cp);
@@ -308,8 +308,8 @@ public class AlwaysOnTopTests
                     Assert.False(border.Region.IsVisible(100, 100));
                     Assert.True(border.Region.IsVisible(1, 1));
                     Assert.Equal(foreground, GetForegroundWindow());
-                    Assert.Equal(overlay, HzSwitcher.Native.WindowGeometry.GetWindow(target.Handle, 3));
-                    Assert.Equal(higher.Handle, HzSwitcher.Native.WindowGeometry.GetWindow(overlay, 3));
+                    Assert.Equal(overlay, ScreenPace.Native.WindowGeometry.GetWindow(target.Handle, 3));
+                    Assert.Equal(higher.Handle, ScreenPace.Native.WindowGeometry.GetWindow(overlay, 3));
                     Assert.True(api.Inspect(overlay).Value.Topmost);
                 }
                 Assert.False(IsWindow(overlay));
@@ -335,7 +335,7 @@ public class AlwaysOnTopTests
             try
             {
                 using var dispatcher = new Control(); _ = dispatcher.Handle;
-                using var hook = new HzSwitcher.Native.WindowMouseHook(dispatcher, (_, _, _) => { });
+                using var hook = new ScreenPace.Native.WindowMouseHook(dispatcher, (_, _, _) => { });
                 hook.SetEnabled(true); Assert.True(hook.Available);
                 hook.SetEnabled(false); Assert.False(hook.Available);
                 hook.SetEnabled(true); Assert.True(hook.Available);

@@ -1,4 +1,4 @@
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 public enum AutomationPauseMode { Running, Timed, UntilRestart }
 public enum AutomationReleaseResult { NoOwnership, Released, Superseded, Failed }

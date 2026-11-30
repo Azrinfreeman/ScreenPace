@@ -1,7 +1,7 @@
-using HzSwitcher.Native;
+using ScreenPace.Native;
 using NAudio.CoreAudioApi;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 /// <summary>
 /// Heuristic "is the user watching video?" check: audio is audibly playing from a browser or player,

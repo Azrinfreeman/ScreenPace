@@ -1,6 +1,6 @@
 using System.Media;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 internal sealed class AlwaysOnTopSoundService : IDisposable
 {
@@ -12,8 +12,8 @@ internal sealed class AlwaysOnTopSoundService : IDisposable
     public AlwaysOnTopSoundService()
     {
         var assembly = typeof(AlwaysOnTopSoundService).Assembly;
-        _pinStream = assembly.GetManifestResourceStream("HzSwitcher.Assets.pin.wav");
-        _unpinStream = assembly.GetManifestResourceStream("HzSwitcher.Assets.unpin.wav");
+        _pinStream = assembly.GetManifestResourceStream("ScreenPace.Assets.pin.wav");
+        _unpinStream = assembly.GetManifestResourceStream("ScreenPace.Assets.unpin.wav");
         _pin = new SoundPlayer(_pinStream); _unpin = new SoundPlayer(_unpinStream);
         try { _pin.Load(); _unpin.Load(); } catch (Exception e) { Fail(e); }
     }

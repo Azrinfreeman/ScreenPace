@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 public enum OperationKind { RefreshRate, Brightness }
 public enum FailureKind { Rejected, DidNotHold, FallbackFailed, WriteFailed, RestoreFailed }
@@ -22,7 +22,7 @@ public sealed record DiagnosticsSnapshot(
     public string ToReport()
     {
         var report = new StringBuilder();
-        report.AppendLine($"HzSwitcher {AppVersion}");
+        report.AppendLine($"ScreenPace {AppVersion}");
         report.AppendLine($"Captured: {CapturedAt:O}");
         report.AppendLine($"Windows: {OsVersion}");
         report.AppendLine($"Architecture: {Architecture}");

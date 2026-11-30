@@ -1,12 +1,24 @@
-# HzSwitcher
+# ScreenPace
 
-A small Windows tray app for switching a monitor's refresh rate and brightness, with an automatic power-saver that drops the rate when you are idle or watching video.
+ScreenPace controls your monitor's refresh rate and brightness from the Windows notification area. Use a high refresh rate for games and let the power-saver lower it when you're idle or watching video.
 
-Version 1.8.0. Windows 10 or 11, x64. Built with C# on .NET 10 (Windows Forms). The release exe is self-contained, so no .NET install is needed.
+[![Poster for the original HzSwitcher trailer](docs/poster.png)](docs/HzSwitcher-Trailer-55s.mp4)
 
-[![HzSwitcher trailer: Every hertz. On your terms.](docs/poster.png)](docs/HzSwitcher-Trailer-55s.mp4)
+The 55-second trailer uses simulated display readings and shows the app under its former name, HzSwitcher.
 
-Watch the 55-second teaser (click the poster; GitHub opens the MP4 in its player). Product scenes use simulated device state, not a real monitor. Download the installer from `artifacts/installer/HzSwitcher-Setup-1.8.0.exe` (SHA-256 beside it). It is unsigned, so SmartScreen may warn.
+## Download and install
+
+ScreenPace requires Windows 10 or 11 (x64). The installer includes the .NET runtime.
+
+1. Download `ScreenPace-Setup-2.0.0.exe` and its optional SHA-256 checksum from [GitHub Releases](https://github.com/Azrinfreeman/ScreenPace/releases).
+2. Run the installer. Windows SmartScreen may warn because the installer is unsigned.
+3. Open **ScreenPace** from the Start menu. Its icon appears in the notification area.
+
+### Upgrading from HzSwitcher 1.8.0
+
+Run the ScreenPace installer over your existing installation using the same mode (**current user** or **all users**). Setup replaces the old shortcuts and updates the existing Installed Apps entry. If you run a portable copy of HzSwitcher, exit it from the tray menu before opening ScreenPace.
+
+On first launch, ScreenPace imports your settings, including saved per-monitor brightness levels, and keeps the original data in `%APPDATA%\HzSwitcher`. If **Start with Windows** was enabled, the upgrade preserves how the app opens at sign-in.
 
 ## What it does
 
@@ -17,13 +29,14 @@ Watch the 55-second teaser (click the poster; GitHub opens the MP4 in its player
 - **Pause automation:** pause saver and app profiles together for 15 minutes, 1 hour, or until restart. Manual controls remain available, and saved enable switches stay unchanged.
 - **Diagnostics:** inspect display, brightness, automation, and recent failures from General > Maintenance or the tray menu. Copy a sanitized local report without logs, profile names, or monitor identifiers.
 - **Brightness:** a slider in the tray menu and on the Display page. Each monitor remembers its own level, and the power-saver can lower brightness too (see below).
+- **Always on top:** pin a window above other apps with a hotkey or from its frame menu.
 - **Hotkeys:** global shortcuts. Defaults: Ctrl+Alt+1, 2 and 3 apply the presets, Ctrl+Alt+0 toggles the auto power-saver.
 - **Multiple monitors:** choose which monitor is controlled.
 - **Safety net:** rate changes are checked, and if the display ends up at an unexpected rate it is put back on the fallback rate (240 Hz by default, or the highest supported). If the app dies in the middle of a change, the fallback is applied at the next start.
 
 ## Brightness
 
-HzSwitcher tries three methods, in this order:
+ScreenPace tries three methods in order.
 
 1. **DDC/CI** (external monitors). Real backlight control. The monitor must have DDC/CI turned on in its own on-screen menu. Some monitors, docks and cables don't support it.
 2. **WMI** (laptop built-in panel).
@@ -34,12 +47,18 @@ Settings related to brightness:
 - *Saver brightness* (Automation page): level used while the power-saver is active, or "Unchanged". Your own level comes back when the saver ends. If you change brightness during the saver, that new level is the one restored. If the app is closed or crashes mid-saver, the old level is restored at the next start.
 - *Restore each monitor's brightness at startup* (General page): off by default. The app never changes brightness at startup unless you turn this on.
 
+### Using an OLED screen?
+
+Optional idle dimming can help reduce OLED burn-in risk. Open **Automation**, enable **Auto power-saver**, and set **Saver brightness** below your usual level. The default is **Unchanged**. ScreenPace applies the lower level when the saver activates and restores your usual level when it ends.
+
+Brightness control depends on your display and its picture mode. Keep your monitor's built-in care features enabled, such as pixel refresh and logo dimming.
+
 ## Using it
 
 - Left-click the tray icon to open the window, right-click for the menu. Closing the window keeps the app running in the tray; use **Exit app** (General page or tray menu) to quit.
 - The window has four pages: **Display** (monitor, rate, presets, brightness), **Automation** (power-saver, app profiles, detection settings), **Shortcuts** (actions and key combinations) and **General** (notifications, startup, always on top, maintenance, exit).
 - Display marks the monitor's current refresh rate with a check. Presets are one-click actions; multiple presets can resolve to the same rate.
-- The window is dark, uses your Windows accent colour, and has a fixed default size that scales with display DPI. Oversized windows and dialogs fit the monitor's working area, with scrolling for their content. Windows high-contrast changes apply to open windows.
+- The window uses an accent-tinted dark palette, with your Windows accent for selection, warm brightness controls, green for active power saving, and amber for paused automation. The tray uses a hollow amber ring for pause and a filled accent dot for an active app profile. It has a fixed default size that scales with display DPI. Oversized windows and dialogs fit the monitor's working area, with scrolling for their content. Windows high-contrast changes apply to open windows.
 
 Use **Automation > Pause…** or the tray's **Pause automation** submenu. Pausing first restores automation-owned rate and brightness state, respecting manual choices and monitor changes. If restoration fails, automation stays paused and **Retry restore** is available. Resume starts idle/video qualification and profile debounce afresh, respecting cooldown and lock suspension. Pauses are cleared when the app restarts.
 
@@ -47,23 +66,23 @@ Use **Automation > Pause…** or the tray's **Pause automation** submenu. Pausin
 
 ## Always on top
 
-On **General**, turn on **Always on top**, then focus another app and press **Ctrl+Alt+T** to pin or unpin its window above ordinary windows. Open **Configure… > Edit shortcuts…** to edit the shortcut. The feature is off by default and needs HzSwitcher running; hiding to the tray keeps it active. The status shows whether the shortcut is available.
+On **General**, turn on **Always on top**, then focus another app and press **Ctrl+Alt+T** to pin or unpin its window above ordinary windows. Open **Configure… > Edit shortcuts…** to edit the shortcut. The feature is off by default and needs ScreenPace running; hiding to the tray keeps it active. The status shows whether the shortcut is available.
 
 Pinned windows show an outline in the Windows accent color and play distinct short sounds when pinned or unpinned. **General > Always on top > Configure…** lets you switch the outline, sounds and mouse gesture on/off, and choose outline thickness (1-8 logical pixels, scaled for the monitor). Save applies preference edits; Cancel discards them. Unpin all takes effect immediately.
 
-**Right-click a standard title bar or window frame** to open a window menu with a checked **Always on top** option alongside the app's window commands (Restore, Move, Size, Minimize, Maximize and Close where available). Choose Always on top again to unpin. The **Original window menu** entry closes the HzSwitcher popup and opens the application's native Alt+Space menu, including specialized or owner-drawn commands.
+**Right-click a standard title bar or window frame** to open a window menu with a checked **Always on top** option alongside the app's window commands (Restore, Move, Size, Minimize, Maximize and Close where available). Choose Always on top again to unpin. The **Original window menu** entry closes the ScreenPace popup and opens the application's native Alt+Space menu, including specialized or owner-drawn commands.
 
-**Shift+right-click** anywhere on a window opens the compact HzSwitcher menu, including for custom title bars that are drawn inside the app's content. A normal **right-click on the pinned outline** opens the same compact menu. General's mouse-menu setting controls frame and Shift+right-click gestures. Actions use the clicked window even if another window has focus. Ordinary right-click inside app content continues to use that app's context menu. Frame integration uses a HzSwitcher popup populated from the system menu; it does not permanently modify another app's menu.
+**Shift+right-click** anywhere on a window opens the compact ScreenPace menu, including for custom title bars that are drawn inside the app's content. A normal **right-click on the pinned outline** opens the same compact menu. General's mouse-menu setting controls frame and Shift+right-click gestures. Actions use the clicked window even if another window has focus. Ordinary right-click inside app content continues to use that app's context menu. Frame integration uses a ScreenPace popup populated from the system menu; it does not permanently modify another app's menu.
 
 Mouse pin menus and outlines pause while a fullscreen app or a game in the configured game-process list is foreground. This includes Shift+right-click and applies across monitors. Normal menus and outlines return after leaving fullscreen or switching to a desktop app. Pins stay in place; the keyboard shortcut and General > Unpin all remain available.
 
-You can pin several windows. **Unpin all**, turning the feature off, or **Exit app** restores windows pinned by HzSwitcher. Windows already on top are left unchanged. Some protected or elevated windows cannot be controlled, and other topmost windows or exclusive fullscreen apps can cover a pinned window.
+You can pin several windows. **Unpin all**, turning the feature off, or **Exit app** restores windows pinned by ScreenPace. Windows already on top are left unchanged. Some protected or elevated windows cannot be controlled, and other topmost windows or exclusive fullscreen apps can cover a pinned window.
 
-Cleanup is best effort. If HzSwitcher crashes or is force-closed, a pinned app may stay on top; close and reopen that app to recover. Pinned windows are not restored across restarts. If the shortcut conflicts with PowerToys or another app, choose another combination. Successful pin/unpin actions use the outline and optional sound without a notification popup. Errors and explanations (such as a window already pinned outside HzSwitcher) still display feedback.
+Cleanup is best effort. If ScreenPace crashes or is force-closed, a pinned app may stay on top; close and reopen that app to recover. Pinned windows are not restored across restarts. If the shortcut conflicts with PowerToys or another app, choose another combination. Successful pin/unpin actions use the outline and optional sound without a notification popup. Errors and explanations (such as a window already pinned outside ScreenPace) still display feedback.
 
 ## Files and settings
 
-Everything is stored per user in `%APPDATA%\HzSwitcher`:
+ScreenPace stores data per user in `%APPDATA%\ScreenPace`.
 
 | File | Purpose |
 | --- | --- |
@@ -78,24 +97,24 @@ Requires the .NET 10 SDK.
 
 ```powershell
 # debug build
-dotnet build -c Debug -o $env:TEMP\hzbuild
+dotnet build ScreenPace.csproj -c Debug
 
 # tests
-dotnet test tests\HzSwitcher.Tests
+dotnet test tests\ScreenPace.Tests
 
 # self-contained single-file release
-dotnet publish -c Release -r win-x64 --self-contained true `
+dotnet publish ScreenPace.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o artifacts\1.7.3
+  -p:EnableCompressionInSingleFile=true -o artifacts\2.0.0
 ```
 
 The installer is built with [Inno Setup 6](https://jrsoftware.org/isinfo.php) from the published exe:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.0 artifacts\installer\HzSwitcher.iss
+ISCC.exe /DAppVersion=2.0.0 artifacts\installer\ScreenPace.iss
 ```
 
-It writes `artifacts\installer\HzSwitcher-Setup-<version>.exe`. The installer is unsigned, so Windows SmartScreen may warn about it.
+Run the command with `ISCC.exe` on your PATH or use its full path. The output is `artifacts\installer\ScreenPace-Setup-2.0.0.exe`.
 
 ## Project layout
 
@@ -105,9 +124,9 @@ It writes `artifacts\installer\HzSwitcher-Setup-<version>.exe`. The installer is
 | `Services/` | Display, brightness, auto power-saver, profiles, safety net, settings, logging |
 | `UI/` | Main window, dialogs, theme, tray menu renderer |
 | `UI/Controls/` | Custom dark controls (cards, pill buttons, toggle, slider, number box, nav rail) |
-| `tests/HzSwitcher.Tests/` | xUnit tests for the logic and the simple controls |
+| `tests/ScreenPace.Tests/` | xUnit tests for application logic and UI controls |
 
-More background: `IMPLEMENTATION_PLAN.md` (earlier improvement plan), `FLICKER_REDUCTION.md`, `BRIGHTNESS_IMPLEMENTATION.md`, `UI_REVAMP_IMPLEMENTATION.md` (design notes for the 1.4.0 and 1.5.0 work), and `UI_REDESIGN_IMPLEMENTATION.md` (the current UI redesign and verification record).
+See the [rename plan](SCREENPACE_RENAME_PLAN.md) for upgrade details and the [changelog](CHANGELOG.md) for release history. Earlier implementation notes use the HzSwitcher name.
 
 ## Known limits
 

@@ -1,4 +1,4 @@
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 internal readonly record struct WindowIdentity(IntPtr Handle, uint ProcessId, long Started);
 internal readonly record struct WindowState(WindowIdentity Identity, bool Topmost);
@@ -56,7 +56,7 @@ internal sealed class AlwaysOnTopService : IDisposable
             return new(PinStatus.Failed, identity, "The original window has closed or changed.");
         if (Owns(identity)) return Restore(identity);
         if (_managed.ContainsKey(identity.Handle)) Remove(_managed[identity.Handle]);
-        if (state.Value.Topmost) return new(PinStatus.Unchanged, identity, "This window is already on top; HzSwitcher has left it unchanged.");
+        if (state.Value.Topmost) return new(PinStatus.Unchanged, identity, "This window is already on top; ScreenPace has left it unchanged.");
         if (_api.Inspect(identity.Handle) != state) return new(PinStatus.Failed, identity, "The window changed before it could be pinned. Try again.");
         if (!_api.SetTopmost(identity.Handle, true, out int error)) return Failure(identity, error);
         var pinned = _api.Inspect(identity.Handle);

@@ -6,12 +6,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
-    <AssemblyName>HzSwitcher</AssemblyName>
-    <RootNamespace>HzSwitcher</RootNamespace>
-    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.8.0</Version>
-    <Product>HzSwitcher</Product>
-    <Company>HzSwitcher</Company>
+    <AssemblyName>ScreenPace</AssemblyName>
+    <RootNamespace>ScreenPace</RootNamespace>
+    <ApplicationIcon>Assets\screenpace.ico</ApplicationIcon>
+    <Version>2.0.0</Version>
+    <Product>ScreenPace</Product>
+    <Company>Azrinfreeman</Company>
     <Description>Switch monitor refresh rate from a tray app, with idle and video power-saver.</Description>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -28,7 +28,7 @@
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="System.Management" Version="10.0.0" />
-    <InternalsVisibleTo Include="HzSwitcher.Tests" />
+    <InternalsVisibleTo Include="ScreenPace.Tests" />
   </ItemGroup>
 
 </Project>

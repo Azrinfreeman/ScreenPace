@@ -1,17 +1,14 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI;
+using ScreenPace.UI.Controls;
 using Microsoft.Win32;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
-namespace HzSwitcher;
+namespace ScreenPace;
 
 internal sealed class TrayApp : ApplicationContext
 {
-    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunName = "HzSwitcher";
-
     [DllImport("user32.dll")] private static extern bool DestroyIcon(IntPtr handle);
 
     private readonly Settings _settings = SettingsStore.Load();
@@ -28,7 +25,7 @@ internal sealed class TrayApp : ApplicationContext
     private WindowPinInteractionGuard _pinGuard;
     private AlwaysOnTopBorderService _pinBorders;
     private AlwaysOnTopSoundService _pinSounds;
-    private HzSwitcher.Native.WindowMouseHook _pinMouse;
+    private ScreenPace.Native.WindowMouseHook _pinMouse;
     private readonly WindowPinMenu _pinMenu = new();
     private readonly HashSet<int> _registeredHotkeys = new();
     private readonly HotkeyWindow _hotkeys = new();
@@ -101,6 +98,8 @@ internal sealed class TrayApp : ApplicationContext
             { Theme.Apply(form); Theme.RoundCorners(form); form.Invalidate(true); }
             menu.BackColor = Theme.Surface;
             menu.ForeColor = Theme.Text;
+            if (_trayBar != null && !_trayBar.IsDisposed) { Theme.Style(_trayBar.Parent); _trayBar.FillColor = Theme.Light; }
+            if (_trayBarLabel != null && !_trayBarLabel.IsDisposed) _trayBarLabel.ForeColor = Theme.HighContrast ? Theme.Text : Theme.Light;
             RefreshTray();
         });
         _hotkeys.HotkeyPressed += OnHotkey;
@@ -265,16 +264,16 @@ internal sealed class TrayApp : ApplicationContext
 
         int level = _brightness.Get();
         int W = Theme.Dp(_ui, 250), H = Theme.Dp(_ui, 62);
-        var panel = new Panel { Size = new Size(W, H), BackColor = Theme.Surface };
+        var panel = new Panel { Size = new Size(W, H), BackColor = Theme.Surface, Tag = "surface" };
         var label = new Label
         {
             AutoSize = false, Location = new Point(Theme.Dp(_ui, 14), Theme.Dp(_ui, 6)), Size = new Size(W - Theme.Dp(_ui, 28), Theme.Dp(_ui, 22)),
-            Text = BrightnessLabel(level), ForeColor = Theme.Text, BackColor = Theme.Surface,
+            Text = BrightnessLabel(level), ForeColor = Theme.HighContrast ? Theme.Text : Theme.Light, BackColor = Theme.Surface,
         };
         var bar = new ThemedSlider
         {
             Minimum = _brightness.Mode == BrightnessMode.Software ? BrightnessService.SoftwareFloor : 0, Maximum = 100,
-            SmallChange = 5, LargeChange = 10, AccessibleName = "Brightness",
+            SmallChange = 5, LargeChange = 10, AccessibleName = "Brightness", FillColor = Theme.Light,
             Location = new Point(Theme.Dp(_ui, 6), Theme.Dp(_ui, 28)), Size = new Size(W - Theme.Dp(_ui, 12), Theme.Dp(_ui, 30)),
         };
         bar.Value = Math.Clamp(level, bar.Minimum, bar.Maximum);
@@ -333,7 +332,7 @@ internal sealed class TrayApp : ApplicationContext
         if (_alwaysOnTop != null) return;
         try
         {
-            _alwaysOnTop = new AlwaysOnTopService(new HzSwitcher.Native.WindowApi());
+            _alwaysOnTop = new AlwaysOnTopService(new ScreenPace.Native.WindowApi());
             _alwaysOnTop.Changed += () =>
             {
                 _pinGuard?.SetActive(_settings.AlwaysOnTopEnabled || _alwaysOnTop.Count > 0);
@@ -347,7 +346,7 @@ internal sealed class TrayApp : ApplicationContext
                 _pinBorders.Refresh();
             };
             _pinSounds = new AlwaysOnTopSoundService();
-            _pinMouse = new HzSwitcher.Native.WindowMouseHook(_ui, (handle, point, frameClick) =>
+            _pinMouse = new ScreenPace.Native.WindowMouseHook(_ui, (handle, point, frameClick) =>
             {
                 if (!_pinGuard.Revalidate() || _pinMenu.IsOpen) return;
                 var overlayTarget = _pinBorders.TargetForOverlay(handle);
@@ -357,11 +356,11 @@ internal sealed class TrayApp : ApplicationContext
                 var target = state.Value.Identity;
                 if (frameClick)
                 {
-                    int? hit = HzSwitcher.Native.WindowFrameApi.HitTest(handle, point);
+                    int? hit = ScreenPace.Native.WindowFrameApi.HitTest(handle, point);
                     if (_alwaysOnTop.Inspect(handle)?.Identity != target) return;
-                    if (!hit.HasValue || !HzSwitcher.Native.WindowFrameApi.IsFrameHit(hit.Value))
+                    if (!hit.HasValue || !ScreenPace.Native.WindowFrameApi.IsFrameHit(hit.Value))
                     {
-                        if (_pinGuard.Revalidate()) HzSwitcher.Native.WindowFrameApi.ReplayFrameClick(handle, point, hit);
+                        if (_pinGuard.Revalidate()) ScreenPace.Native.WindowFrameApi.ReplayFrameClick(handle, point, hit);
                         return;
                     }
                 }
@@ -440,14 +439,14 @@ internal sealed class TrayApp : ApplicationContext
 
     private void OnNotice(string message)
     {
-        if (_settings.NotifyOnAutoSwitch) Balloon("HzSwitcher", message);
+        if (_settings.NotifyOnAutoSwitch) Balloon("ScreenPace", message);
     }
 
     private void BuildMenu(ContextMenuStrip menu)
     {
         menu.Items.Clear();
         int cur = _display.GetCurrentHz();
-        menu.Items.Add("Open HzSwitcher", null, (_, _) => ShowMain());
+        menu.Items.Add("Open ScreenPace", null, (_, _) => ShowMain());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(Info($"Current: {_display.CurrentModeText()}", menu, bold: true));
         if (_auto.State == SaverState.Saver)
@@ -660,45 +659,16 @@ internal sealed class TrayApp : ApplicationContext
         int hz = _display.GetCurrentHz();
         string state = _pause.IsPaused ? "automation paused" : !_settings.AutoEnabled ? "auto off" : _auto.State == SaverState.Saver ? $"saver, restores {_auto.RestoreHz}" : "auto on";
         if (_profiles.ActiveProcess != null) state += $", profile {_profiles.ActiveProcess}";
-        string text = $"HzSwitcher: {hz} Hz ({state})";
+        string text = $"ScreenPace: {hz} Hz ({state})";
         _tray.Text = text.Length > 63 ? text[..63] : text;
-        SetIcon(hz.ToString(), _auto.State == SaverState.Saver ? Theme.Saver : _profiles.ActiveProcess != null ? Theme.Warn : null);
+        SetIcon(hz.ToString(), _pause.IsPaused ? Theme.Warn : _auto.State == SaverState.Saver ? Theme.Saver : _profiles.ActiveProcess != null ? Theme.Accent : null, _pause.IsPaused);
     }
 
-    /// <summary>Accent badge with the rate; a corner dot marks the saver (green) or an active profile (amber).</summary>
-    private void SetIcon(string text, Color? dot)
+    /// <summary>Accent badge; filled corner dots mark saver/profile and a hollow ring marks pause.</summary>
+    private void SetIcon(string text, Color? dot, bool paused = false)
     {
         int size = Math.Max(16, SystemInformation.SmallIconSize.Width);   // draw at the real size: no blurry downscale
-        using var bmp = new Bitmap(size, size);
-        using (var g = Graphics.FromImage(bmp))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            Gfx.FillRound(g, new RectangleF(0, 0, size, size), size * 0.28f, Theme.Accent);
-            // Largest bold size at which the whole number fits the badge.
-            float px = size * 0.74f;
-            Font font;
-            while (true)
-            {
-                font = new Font("Segoe UI", px, FontStyle.Bold, GraphicsUnit.Pixel);
-                if (px <= 6f || g.MeasureString(text, font, PointF.Empty, StringFormat.GenericTypographic).Width <= size * 0.92f) break;
-                font.Dispose();
-                px -= 0.5f;
-            }
-            using var fontScope = font;
-            using var fore = new SolidBrush(Theme.AccentText);
-            using var fmt = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(text, font, fore, new RectangleF(0, 0, size, size), fmt);
-            if (dot.HasValue)
-            {
-                float d = size * 0.36f;
-                var r = new RectangleF(size - d, size - d, d, d);
-                using var ring = new SolidBrush(Theme.Bg);
-                using var fill = new SolidBrush(dot.Value);
-                g.FillEllipse(ring, RectangleF.Inflate(r, size * 0.06f, size * 0.06f));
-                g.FillEllipse(fill, r);
-            }
-        }
+        using var bmp = TrayIconRenderer.Render(text, dot, paused, size);
         IntPtr handle = bmp.GetHicon();
         _tray.Icon = Icon.FromHandle(handle);
         if (_iconHandle != IntPtr.Zero) DestroyIcon(_iconHandle);
@@ -716,16 +686,23 @@ internal sealed class TrayApp : ApplicationContext
 
     internal bool IsStartupEnabled()
     {
-        using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-        return key?.GetValue(RunName) != null;
+        using var key = Registry.CurrentUser.OpenSubKey(UpgradeMigration.RunKey);
+        return key?.GetValue(UpgradeMigration.RunName) != null
+            || key?.GetValue(UpgradeMigration.LegacyRunName) != null;
     }
 
     internal void SetStartup(bool enable)
     {
-        using var key = Registry.CurrentUser.OpenSubKey(RunKey, true);
-        if (key == null) return;
-        if (enable) key.SetValue(RunName, $"\"{Application.ExecutablePath}\" --minimized");
-        else key.DeleteValue(RunName, false);
+        using var key = Registry.CurrentUser.CreateSubKey(UpgradeMigration.RunKey);
+        if (enable)
+        {
+            key.SetValue(UpgradeMigration.RunName, $"\"{Application.ExecutablePath}\" --minimized");
+        }
+        else
+        {
+            key.DeleteValue(UpgradeMigration.LegacyRunName, false);
+            key.DeleteValue(UpgradeMigration.RunName, false);
+        }
     }
 
     private static void OpenPath(string path)

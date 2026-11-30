@@ -1,4 +1,4 @@
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 /// <summary>
 /// Switches the rate immediately (no dialog) and puts the monitor back on the fallback rate

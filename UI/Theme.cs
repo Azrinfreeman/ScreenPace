@@ -2,7 +2,7 @@ using Microsoft.Win32;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Colors and native styling shared by every window. Always dark; the accent follows the Windows accent color.</summary>
 internal static class Theme
@@ -13,22 +13,29 @@ internal static class Theme
     /// <summary>Windows high-contrast mode; read live so accessibility changes apply to open windows.</summary>
     public static bool HighContrast => SystemInformation.HighContrast;
 
-    // ----- fixed tokens -----
-    public static Color Bg => HighContrast ? SystemColors.Window : Color.FromArgb(0x20, 0x21, 0x24);
-    public static Color Surface => HighContrast ? SystemColors.Window : Color.FromArgb(0x29, 0x2B, 0x2F);
-    public static Color SurfaceRaised => HighContrast ? SystemColors.ButtonFace : Color.FromArgb(0x35, 0x38, 0x3D);
+    // Palette snapshots keep live accent updates consistent without converting colors while painting.
+    public static Color Bg => HighContrast ? SystemColors.Window : _palette.Bg;
+    public static Color Surface => HighContrast ? SystemColors.Window : _palette.Surface;
+    public static Color SurfaceRaised => HighContrast ? SystemColors.ButtonFace : _palette.Raised;
+    public static Color RaisedHover => HighContrast ? SystemColors.ButtonFace : _palette.RaisedHover;
     public static Color Input => HighContrast ? SystemColors.Window : SurfaceRaised;
-    public static Color Border => HighContrast ? SystemColors.WindowText : Color.FromArgb(0x50, 0x55, 0x5D);
-    public static Color InputBorder => HighContrast ? SystemColors.WindowText : Color.FromArgb(0x85, 0x8C, 0x96);
-    public static Color Track => HighContrast ? SystemColors.GrayText : Color.FromArgb(0x72, 0x79, 0x83);
-    public static Color Text => HighContrast ? SystemColors.WindowText : Color.FromArgb(0xF1, 0xF3, 0xF4);
-    public static Color TextMuted => HighContrast ? SystemColors.WindowText : Color.FromArgb(0xB5, 0xBA, 0xC1);
-    public static Color Saver => HighContrast ? SystemColors.WindowText : Color.FromArgb(0x72, 0xD4, 0x91);
-    public static Color Warn => HighContrast ? SystemColors.WindowText : Color.FromArgb(0xE3, 0xB3, 0x41);
-    /// <summary>Fill for destructive buttons (white text on it).</summary>
-    public static Color Danger => HighContrast ? SystemColors.ButtonFace : Color.FromArgb(0xC0, 0x39, 0x2B);
+    public static Color Border => HighContrast ? SystemColors.WindowText : _palette.Border;
+    public static Color InputBorder => HighContrast ? SystemColors.WindowText : _palette.InputBorder;
+    public static Color Track => HighContrast ? SystemColors.WindowText : _palette.Track;
+    public static Color Text => HighContrast ? SystemColors.WindowText : _palette.Text;
+    public static Color TextMuted => HighContrast ? SystemColors.WindowText : _palette.TextMuted;
+    private static readonly Color SaverTone = FromOklch(0.82, 0.14, 155);
+    private static readonly Color WarnTone = FromOklch(0.82, 0.14, 85);
+    private static readonly Color DangerTone = FromOklch(0.52, 0.17, 27);
+    private static readonly Color DangerTextTone = FromOklch(0.78, 0.13, 25);
+    private static readonly Color LightTone = FromOklch(0.88, 0.07, 85);
+    public static Color Saver => HighContrast ? SystemColors.WindowText : SaverTone;
+    public static Color Warn => HighContrast ? SystemColors.WindowText : WarnTone;
+    public static Color Light => HighContrast ? SystemColors.Highlight : LightTone;
+    /// <summary>Fill for destructive buttons; pair with ReadableText.</summary>
+    public static Color Danger => HighContrast ? SystemColors.ButtonFace : DangerTone;
     /// <summary>Danger color for text and icons on dark surfaces.</summary>
-    public static Color DangerText => HighContrast ? SystemColors.WindowText : Color.FromArgb(0xFF, 0x9A, 0x94);
+    public static Color DangerText => HighContrast ? SystemColors.WindowText : DangerTextTone;
 
     public static readonly string FontFamilyName = FontFamily.Families.Any(f => f.Name == "Segoe UI Variable Text")
         ? "Segoe UI Variable Text" : "Segoe UI";
@@ -36,12 +43,12 @@ internal static class Theme
     public static Color ReadableText(Color fill) => Contrast(fill, Color.White) >= Contrast(fill, Color.Black) ? Color.White : Color.Black;
 
     // ----- accent: follows Windows, so it can change while the app runs -----
-    private static readonly Color FallbackAccent = Color.FromArgb(0x4F, 0x8C, 0xFF);
-    private static Color _accent = LoadAccent();
+    private static readonly Color FallbackAccent = FromOklch(0.68, 0.15, 258);
+    private static volatile Palette _palette = CreatePalette(LoadAccent());
 
-    public static Color Accent => _accent;
+    public static Color Accent => HighContrast ? SystemColors.Highlight : _palette.Accent;
     /// <summary>White when it reads well on the accent (4.5:1), otherwise whichever of black and white reads better.</summary>
-    public static Color AccentText => HighContrast ? SystemColors.HighlightText : ReadableText(_accent);
+    public static Color AccentText => HighContrast ? SystemColors.HighlightText : ReadableText(Accent);
 
     /// <summary>Raised (on a system thread) after the Windows accent color changed. Marshal to the UI thread before touching controls.</summary>
     public static event Action AccentChanged;
@@ -55,8 +62,9 @@ internal static class Theme
             var now = LoadAccent();
             bool changed = highContrast != HighContrast || e.Category == UserPreferenceCategory.Color;
             highContrast = HighContrast;
-            if (now == _accent && !changed) return;
-            _accent = now;
+            var palette = CreatePalette(now);
+            if (palette == _palette && !changed) return;
+            _palette = palette;
             AccentChanged?.Invoke();
         };
     }
@@ -72,10 +80,55 @@ internal static class Theme
                 c = Color.FromArgb(abgr & 0xFF, (abgr >> 8) & 0xFF, (abgr >> 16) & 0xFF);
         }
         catch { }
-        // A very dark accent would vanish on the dark surfaces: lighten it until it has 3:1 contrast.
-        for (int i = 0; i < 10 && Contrast(c, Surface) < 3.0; i++) c = Shift(c, 0.12f);
         return c;
     }
+
+    internal sealed record Palette(Color Accent, Color Bg, Color Surface, Color Raised, Color RaisedHover,
+        Color Border, Color InputBorder, Color Track, Color TextMuted, Color Text);
+
+    internal static Palette CreatePalette(Color accent)
+    {
+        double hue = ToOklch(accent).Hue;
+        Color Neutral(double l, double c) => FromOklch(l, c, hue);
+        Color raised = Neutral(0.300, 0.012);
+        // The accent also labels normal-size text; verify against the highest text-bearing surface.
+        for (int i = 0; i < 32 && Contrast(accent, raised) < 4.5; i++) accent = Shift(accent, 0.08f);
+        return new(accent, Neutral(0.215, 0.010), Neutral(0.255, 0.011), raised,
+            Neutral(0.345, 0.013), Neutral(0.385, 0.012), Neutral(0.620, 0.014),
+            Neutral(0.570, 0.014), Neutral(0.780, 0.010), Neutral(0.950, 0.005));
+    }
+
+    internal static void SetAccent(Color accent) => _palette = CreatePalette(accent);
+
+    internal static Color FromOklch(double lightness, double chroma, double hue)
+    {
+        double a = chroma * Math.Cos(hue * Math.PI / 180), b = chroma * Math.Sin(hue * Math.PI / 180);
+        double l = Math.Pow(lightness + 0.3963377774 * a + 0.2158037573 * b, 3);
+        double m = Math.Pow(lightness - 0.1055613458 * a - 0.0638541728 * b, 3);
+        double s = Math.Pow(lightness - 0.0894841775 * a - 1.2914855480 * b, 3);
+        static int Encode(double v) => (int)Math.Round(Math.Clamp(v <= 0.0031308 ? 12.92 * v : 1.055 * Math.Pow(v, 1 / 2.4) - 0.055, 0, 1) * 255);
+        return Color.FromArgb(Encode(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+            Encode(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+            Encode(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s));
+    }
+
+    internal static (double Lightness, double Chroma, double Hue) ToOklch(Color color)
+    {
+        static double Decode(byte v) { double c = v / 255.0; return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+        double r = Decode(color.R), g = Decode(color.G), b = Decode(color.B);
+        double l = Math.Cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        double m = Math.Cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        double s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        double a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+        double bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+        double chroma = Math.Sqrt(a * a + bb * bb);
+        return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, chroma,
+            chroma < 0.0001 ? 262 : (Math.Atan2(bb, a) * 180 / Math.PI + 360) % 360);
+    }
+
+    public static Color StatusTint(Color tone) => HighContrast ? SystemColors.Window
+        : Color.FromArgb((int)Math.Round(Surface.R * 0.84 + tone.R * 0.16),
+            (int)Math.Round(Surface.G * 0.84 + tone.G * 0.16), (int)Math.Round(Surface.B * 0.84 + tone.B * 0.16));
 
     private static double Luminance(Color c)
     {
@@ -136,7 +189,8 @@ internal static class Theme
         switch (control)
         {
             case Label l:
-                l.ForeColor = l.Tag is "muted" ? TextMuted : l.Tag is "warning" ? Warn : l.Tag is "error" ? DangerText : Text;
+                l.ForeColor = l.Tag is "muted" ? TextMuted : l.Tag is "warning" ? Warn : l.Tag is "error" ? DangerText
+                    : l.Tag is "light" ? (HighContrast ? Text : Light) : l.Tag is "saver" ? Saver : Text;
                 if (l.Tag is "keycap") l.BackColor = SurfaceRaised;
                 break;
             case CheckBox c:
@@ -174,8 +228,8 @@ internal static class Theme
         b.FlatStyle = FlatStyle.Flat;
         b.FlatAppearance.BorderSize = 0;
         b.BackColor = back;
-        b.ForeColor = back == Accent ? AccentText : back == Danger ? Color.White : Text;
-        b.FlatAppearance.MouseOverBackColor = Shift(back, 0.12f);
+        b.ForeColor = back == Accent ? AccentText : back == Danger ? ReadableText(Danger) : Text;
+        b.FlatAppearance.MouseOverBackColor = back == SurfaceRaised ? RaisedHover : Shift(back, 0.12f);
         b.FlatAppearance.MouseDownBackColor = Shift(back, -0.12f);
         b.UseVisualStyleBackColor = false;
         b.Cursor = Cursors.Hand;

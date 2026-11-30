@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>Small pill with a colored dot and text, so state is never conveyed by color alone.</summary>
 internal sealed class StatusChip : Control
@@ -28,9 +28,9 @@ internal sealed class StatusChip : Control
         g.Clear(Parent?.BackColor ?? Theme.Surface);
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
-        Gfx.FillRound(g, r, r.Height / 2, Color.FromArgb(40, _tone));
+        Gfx.FillRound(g, r, r.Height / 2, Theme.StatusTint(_tone));
         float d = Theme.Dp(this, 8);
-        using (var b = new SolidBrush(_tone)) g.FillEllipse(b, Theme.Dp(this, 10), (Height - d) / 2, d, d);
+        using (var b = new SolidBrush(Theme.HighContrast ? SystemColors.WindowText : _tone)) g.FillEllipse(b, Theme.Dp(this, 10), (Height - d) / 2, d, d);
         TextRenderer.DrawText(g, Text, Font, new Rectangle(Theme.Dp(this, 24), 0, Width - Theme.Dp(this, 28), Height), Theme.Text,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
     }

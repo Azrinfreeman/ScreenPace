@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
+using ScreenPace.Services;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 public class ModeMathTests
 {
@@ -58,7 +58,7 @@ public class SettingsTests
     [Fact]
     public void SaveThenLoadKeepsValues()
     {
-        string dir = Path.Combine(Path.GetTempPath(), "HzSwitcherTests-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(Path.GetTempPath(), "ScreenPaceTests-" + Guid.NewGuid().ToString("N"));
         string old = Log.Dir;
         Log.Dir = dir;
         try

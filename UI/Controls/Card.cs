@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>A rounded, bordered surface that stacks its children top to bottom.</summary>
 internal sealed class Card : LayoutStack

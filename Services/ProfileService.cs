@@ -1,4 +1,4 @@
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 /// <summary>
 /// Per-app rates: while a profiled app is in the foreground its rate is used; once it has been out of the

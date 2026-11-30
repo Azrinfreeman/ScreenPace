@@ -1,6 +1,18 @@
 # Changelog
 
+## 2.0.0 - 2026-12-01
+
+- Renamed HzSwitcher to ScreenPace and updated the app icon, tray labels, and installer.
+- The installer updates the existing Windows Installed Apps entry, replaces the old shortcuts, and preserves the HzSwitcher 1.8.0 startup mode.
+- On first launch, ScreenPace imports settings and saved per-monitor brightness levels into its own data folder and keeps the legacy files as a backup.
+- ScreenPace detects a running copy of HzSwitcher and asks you to close it before taking control of the display.
+
 ## 1.8.0 - 2026-10-29
+
+- Fixed desktop AutoSize panels shrinking headings, setting rows, and the brightness slider. Preserved multiline detection-field height and wrapped editor instructions to the dialog width. Removed screenshot-only width overrides and added layout regression checks.
+
+- Added an OKLCH neutral ramp tinted toward the Windows accent, consistent semantic colors, warm brightness controls, and a hollow amber tray marker for paused automation. Active app profiles now use the accent.
+- Raised accent-label contrast to 4.5:1 and slider-track contrast to 3:1 on raised surfaces, retaining system colors in high-contrast mode.
 
 - Added session-only automation pause for 15 minutes, 1 hour, or until restart, with ordered saver/profile restoration, explicit retry after restoration failure, and fresh qualification on resume.
 - Added read-only diagnostics with a sanitized clipboard report, cached brightness backend/read details, and monitor-scoped failures from refresh-rate verification and brightness writes.

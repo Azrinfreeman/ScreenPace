@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 internal enum PillStyle { Neutral, Primary, Danger, Quiet }
 
@@ -89,12 +89,12 @@ internal sealed class PillButton : Button
                    : Style == PillStyle.Primary || _selected ? Theme.Accent
                    : Style == PillStyle.Quiet ? Parent?.BackColor ?? Theme.Bg
                    : Theme.SurfaceRaised;
-        Color text = Style == PillStyle.Danger ? Color.White
+        Color text = Style == PillStyle.Danger ? Theme.ReadableText(Theme.Danger)
                    : Style == PillStyle.Primary || _selected ? Theme.AccentText
                    : Theme.Text;
         if (!Enabled) { fill = Theme.SurfaceRaised; text = Theme.TextMuted; }
         else if (_down) fill = Theme.Shift(fill, -0.12f);
-        else if (_hover) fill = Theme.Shift(fill, 0.12f);
+        else if (_hover) fill = Style == PillStyle.Neutral && !_selected ? Theme.RaisedHover : Theme.Shift(fill, 0.12f);
         if (Enabled && (Style is PillStyle.Primary or PillStyle.Danger || _selected))
         {
             if (Theme.HighContrast) { fill = SystemColors.Highlight; text = SystemColors.HighlightText; }

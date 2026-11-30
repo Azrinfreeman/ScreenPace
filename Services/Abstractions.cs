@@ -1,6 +1,6 @@
-using HzSwitcher.Native;
+using ScreenPace.Native;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 /// <summary>The monitor operations the services need; faked in tests.</summary>
 public interface IDisplay

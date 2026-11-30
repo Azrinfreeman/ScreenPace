@@ -1,9 +1,9 @@
 using Xunit;
-using HzSwitcher.Services;
+using ScreenPace.Services;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]   // tests share the static log / settings folder
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 internal sealed class FakeDisplay : IDisplay
 {

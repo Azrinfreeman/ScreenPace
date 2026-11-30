@@ -1,10 +1,10 @@
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 internal static class Log
 {
     /// <summary>Data folder. Tests point this at a temp folder.</summary>
     public static string Dir { get; set; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HzSwitcher");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScreenPace");
     public static string FilePath => Path.Combine(Dir, "log.txt");
     private static readonly object Gate = new();
 

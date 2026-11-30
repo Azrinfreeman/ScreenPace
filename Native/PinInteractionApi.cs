@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using HzSwitcher.Services;
+using ScreenPace.Services;
 
-namespace HzSwitcher.Native;
+namespace ScreenPace.Native;
 
 internal sealed class PinInteractionApi : IPinInteractionApi
 {

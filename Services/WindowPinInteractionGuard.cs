@@ -1,6 +1,6 @@
-using HzSwitcher.Native;
+using ScreenPace.Native;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 internal readonly record struct PinForeground(IntPtr Handle, uint ProcessId, bool? Fullscreen);
 internal interface IPinInteractionApi

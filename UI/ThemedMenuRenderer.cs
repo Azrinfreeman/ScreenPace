@@ -1,7 +1,7 @@
-using HzSwitcher.UI.Controls;
+using ScreenPace.UI.Controls;
 using System.Drawing.Drawing2D;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Dark, rounded look for the tray menu and its submenus.</summary>
 internal sealed class ThemedMenuRenderer : ToolStripProfessionalRenderer

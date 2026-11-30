@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <title>ScreenPace application icon</title>
+  <rect x="19" y="48" width="26" height="9" rx="4.5" fill="#DDE4ED"/>
+  <rect x="27" y="40" width="10" height="13" fill="#DDE4ED"/>
+  <rect x="3" y="7" width="58" height="39" rx="8" fill="#DDE4ED"/>
+  <rect x="6" y="10" width="52" height="33" rx="5" fill="#20252D"/>
+  <path d="M13 30h9l6-9h8l6 9h9" fill="none" stroke="#75AAFF"
+        stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using HzSwitcher.Native;
-using HzSwitcher.Services;
-using HzSwitcher.UI;
+using ScreenPace.Native;
+using ScreenPace.Services;
+using ScreenPace.UI;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 public class WindowFrameTests
 {
@@ -115,7 +115,7 @@ public class WindowFrameTests
         // An off-screen helper window exercises the actual foreign-process Windows APIs without user input.
         var info = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         info.ArgumentList.Add("-NoProfile"); info.ArgumentList.Add("-NonInteractive"); info.ArgumentList.Add("-Command");
-        info.ArgumentList.Add("Add-Type -AssemblyName System.Windows.Forms; $form = New-Object System.Windows.Forms.Form; $form.Text = 'HzSwitcher frame test'; $form.StartPosition = 'Manual'; $form.Location = New-Object System.Drawing.Point(-30000,-30000); $form.ShowInTaskbar = $false; $form.Show(); [Console]::WriteLine($form.Handle.ToInt64()); [System.Windows.Forms.Application]::Run($form)");
+        info.ArgumentList.Add("Add-Type -AssemblyName System.Windows.Forms; $form = New-Object System.Windows.Forms.Form; $form.Text = 'ScreenPace frame test'; $form.StartPosition = 'Manual'; $form.Location = New-Object System.Drawing.Point(-30000,-30000); $form.ShowInTaskbar = $false; $form.Show(); [Console]::WriteLine($form.Handle.ToInt64()); [System.Windows.Forms.Application]::Run($form)");
         using var child = Process.Start(info);
         try
         {
@@ -226,7 +226,7 @@ public class WindowFrameTests
 
     private sealed class TestFrameWindow : NativeWindow, IDisposable
     {
-        public TestFrameWindow() => CreateHandle(new CreateParams { Caption = "HzSwitcher frame test", ClassName = "STATIC",
+        public TestFrameWindow() => CreateHandle(new CreateParams { Caption = "ScreenPace frame test", ClassName = "STATIC",
             Style = 0x10CF0000, ExStyle = 0x08000080, X = -30000, Y = -30000, Width = 400, Height = 300 });
         public void Dispose() { if (Handle != IntPtr.Zero) DestroyHandle(); }
     }

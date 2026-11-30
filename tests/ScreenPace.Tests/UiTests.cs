@@ -1,8 +1,8 @@
-using HzSwitcher.UI;
-using HzSwitcher.UI.Controls;
+using ScreenPace.UI;
+using ScreenPace.UI.Controls;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 public class ThemeTests
 {
@@ -19,7 +19,7 @@ public class ThemeTests
     [Fact]
     public void AccentIsVisibleOnCards()
     {
-        Assert.True(Theme.Contrast(Theme.Accent, Theme.Surface) >= 3.0);
+        Assert.True(Theme.Contrast(Theme.Accent, Theme.SurfaceRaised) >= 4.5);
     }
 
     [Fact]
@@ -49,6 +49,84 @@ public class ThemeTests
             Color fill = Theme.Shift(Theme.Accent, shift);
             Assert.True(Theme.Contrast(Theme.ReadableText(fill), fill) >= 4.5);
         }
+    }
+
+    [Theory]
+    [InlineData(0x0055FF)]
+    [InlineData(0xFF0000)]
+    [InlineData(0xFFFF00)]
+    [InlineData(0x000510)]
+    [InlineData(0xFFFFFF)]
+    [InlineData(0x000000)]
+    public void ExtremeAccentsKeepTextControlsAndNeutralRampReadable(int rgb)
+    {
+        var accent = Color.FromArgb((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+        var palette = Theme.CreatePalette(accent);
+        foreach (Color surface in new[] { palette.Bg, palette.Surface, palette.Raised, palette.RaisedHover })
+        {
+            Assert.True(Theme.Contrast(palette.Text, surface) >= 4.5);
+            Assert.True(Theme.Contrast(palette.TextMuted, surface) >= 4.5);
+            Assert.True(Theme.Contrast(palette.InputBorder, surface) >= 3);
+            Assert.True(Theme.Contrast(palette.Accent, surface) >= 3);
+        }
+        Assert.True(Theme.Contrast(palette.Accent, palette.Raised) >= 4.5);
+        Assert.True(Theme.Contrast(palette.Track, palette.Raised) >= 3);
+        var surfaces = new[] { palette.Bg, palette.Surface, palette.Raised, palette.RaisedHover };
+        var lightness = surfaces.Select(c => Theme.ToOklch(c).Lightness).ToArray();
+        for (int i = 1; i < lightness.Length; i++) Assert.InRange(lightness[i] - lightness[i - 1], 0.035, 0.05);
+        double hue = Theme.ToOklch(accent).Hue;
+        foreach (Color surface in surfaces)
+        {
+            var lch = Theme.ToOklch(surface);
+            Assert.InRange(lch.Chroma, 0.007, 0.016);
+            double distance = Math.Abs(hue - lch.Hue);
+            Assert.InRange(Math.Min(distance, 360 - distance), 0, 12);
+        }
+        foreach (float shift in new[] { -0.12f, 0f, 0.12f })
+        {
+            Color fill = Theme.Shift(palette.Accent, shift);
+            Assert.True(Theme.Contrast(Theme.ReadableText(fill), fill) >= 4.5);
+        }
+    }
+
+    [Fact]
+    public void MeaningColorsAndTintedStatusTextStayReadable()
+    {
+        foreach (Color tone in new[] { Theme.Saver, Theme.Warn, Theme.DangerText, Theme.Light })
+        {
+            Assert.True(Theme.Contrast(tone, Theme.SurfaceRaised) >= 4.5);
+            Assert.True(Theme.Contrast(Theme.Text, Theme.StatusTint(tone)) >= 4.5);
+        }
+        foreach (float shift in new[] { -0.12f, 0f, 0.12f })
+        {
+            Color fill = Theme.Shift(Theme.Danger, shift);
+            Assert.True(Theme.Contrast(Theme.ReadableText(fill), fill) >= 4.5);
+        }
+    }
+
+    [Theory]
+    [InlineData(0.255, 0.011, 262, 0x202328)]
+    [InlineData(0.88, 0.07, 85, 0xEDD5A3)]
+    public void OklchConvertsToKnownSrgbValues(double l, double c, double h, int rgb)
+    {
+        Assert.Equal(rgb, Theme.FromOklch(l, c, h).ToArgb() & 0xFFFFFF);
+    }
+}
+
+public class TrayIconTests
+{
+    [Theory]
+    [InlineData(16)]
+    [InlineData(32)]
+    public void PauseHasAHollowMarkerWhileOtherStatesHaveFilledMarkers(int size)
+    {
+        int center = (int)Math.Round(size * 0.82);
+        using var paused = TrayIconRenderer.Render("240", Theme.Warn, true, size);
+        using var saver = TrayIconRenderer.Render("240", Theme.Saver, false, size);
+        using var profile = TrayIconRenderer.Render("240", Theme.Accent, false, size);
+        Assert.Equal(Theme.Bg.ToArgb(), paused.GetPixel(center, center).ToArgb());
+        Assert.Equal(Theme.Saver.ToArgb(), saver.GetPixel(center, center).ToArgb());
+        Assert.Equal(Theme.Accent.ToArgb(), profile.GetPixel(center, center).ToArgb());
     }
 }
 
@@ -179,8 +257,76 @@ public class NavigationAndLayoutTests
     }
 }
 
+public class DesktopWidthTests
+{
+    [Fact]
+    public void DetectionListsKeepEnoughHeightToEditMultipleLines()
+    {
+        using var dialog = new SettingsForm(new ScreenPace.Services.Settings(), [60, 120, 240]);
+        dialog.PerformLayout();
+        static IEnumerable<Control> Descendants(Control root) => root.Controls.Cast<Control>()
+            .SelectMany(c => new[] { c }.Concat(Descendants(c)));
+        var fields = Descendants(dialog).OfType<TextBox>().Where(t => t.Multiline).ToArray();
+        Assert.Equal(3, fields.Length);
+        foreach (var field in fields) Assert.True(field.Height >= 72, $"{field.AccessibleName}: bounds {field.Bounds}, min {field.MinimumSize}, max {field.MaximumSize}, auto {field.AutoSize}, parent {field.Parent.Bounds}, preferred {field.PreferredSize}");
+    }
+
+    [Theory]
+    [InlineData(580)]
+    [InlineData(380)]
+    public void AutosizedSectionsAndRowsFillTheStackInsteadOfCollapsingToTheirContents(int width)
+    {
+        using var window = new Form { ClientSize = new Size(width, 560) };
+        var page = new LayoutStack { Dock = DockStyle.Fill, AutoSize = false, AutoScroll = true, Padding = new Padding(24) };
+        var surface = new Card();
+        var heading = MainForm.Heading("Refresh rate", MainForm.TextLabel("240 Hz", size: 22));
+        var brightness = new TableLayoutPanel { AutoSize = true, ColumnCount = 3 };
+        brightness.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        brightness.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        brightness.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        brightness.Controls.Add(new PillButton { Text = "-" });
+        var slider = new ThemedSlider { Dock = DockStyle.Fill };
+        brightness.Controls.Add(slider);
+        brightness.Controls.Add(new PillButton { Text = "+" });
+        surface.Controls.Add(heading);
+        surface.Controls.Add(brightness);
+        page.Controls.Add(surface);
+        window.Controls.Add(page);
+        window.CreateControl();
+        foreach (int viewport in new[] { width, width - 80, width })
+        {
+            window.ClientSize = new Size(viewport, 560);
+            window.PerformLayout();
+            page.PerformLayout();
+            surface.PerformLayout();
+            Assert.Equal(page.ClientSize.Width - page.Padding.Horizontal - surface.Margin.Horizontal, surface.Width);
+            Assert.Equal(surface.ClientSize.Width - surface.Padding.Horizontal - heading.Margin.Horizontal, heading.Width);
+            Assert.Equal(surface.ClientSize.Width - surface.Padding.Horizontal - brightness.Margin.Horizontal, brightness.Width);
+            Assert.True(slider.Width >= 100, $"Brightness slider collapsed to {slider.Width}px");
+            Assert.True(heading.Controls[0].Width >= 90, "Heading was squeezed by its action");
+        }
+    }
+}
+
 public class DialogLayoutTests
 {
+    [Fact]
+    public void EditorInstructionsWrapWithinTheDialogWidth()
+    {
+        using var dialog = new ProfilesForm(new ScreenPace.Services.Settings(), [60, 120, 240]);
+        dialog.PerformLayout();
+        var intro = dialog.Controls.OfType<Label>().Single(l => l.Text.StartsWith("Choose an app"));
+        foreach (int width in new[] { 680, 400, 680 })
+        {
+            dialog.ClientSize = new Size(width, dialog.ClientSize.Height);
+            dialog.PerformLayout();
+            int contentWidth = dialog.ClientSize.Width - intro.Padding.Horizontal;
+            int textHeight = TextRenderer.MeasureText(intro.Text, intro.Font, new Size(contentWidth, int.MaxValue), TextFormatFlags.WordBreak).Height;
+            Assert.True(intro.Height >= textHeight + intro.Padding.Vertical,
+                $"Instructions clipped: height {intro.Height}, needed {textHeight + intro.Padding.Vertical}");
+        }
+    }
+
     private sealed class ProbeDialog : DialogShell
     {
         public ProbeDialog() : base("Editor", new Size(580, 360))

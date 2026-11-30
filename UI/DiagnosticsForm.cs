@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 internal sealed class DiagnosticsForm : DialogShell
 {

@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>Vertical page switcher: app name on top, icon + label rows, small footer text at the bottom.</summary>
 internal sealed class NavRail : Control
@@ -142,7 +142,7 @@ internal sealed class NavRail : Control
         using (var f = Theme.Font(12, FontStyle.Bold))
         {
             int x = Theme.Dp(this, 18), y = Theme.Dp(this, 20);
-            TextRenderer.DrawText(g, "HzSwitcher", f, new Point(x, y), Theme.Text, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "ScreenPace", f, new Point(x, y), Theme.Text, TextFormatFlags.NoPadding);
         }
 
         using var labelFont = Theme.Font(10);

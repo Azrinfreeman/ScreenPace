@@ -1,6 +1,6 @@
-using HzSwitcher.UI.Controls;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 internal sealed class AlwaysOnTopSettingsForm : DialogShell
 {

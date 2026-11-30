@@ -1,8 +1,8 @@
-using HzSwitcher.Native;
+using ScreenPace.Native;
 using System.Management;
 using System.Runtime.InteropServices;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 /// <summary>
 /// Brightness of the selected monitor. Prefers DDC/CI, then WMI (laptop panel), then software dimming.

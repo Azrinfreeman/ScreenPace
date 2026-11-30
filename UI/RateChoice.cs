@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Helper for rate dropdowns: first item is "Highest" (0), then the supported rates.</summary>
 internal static class RateChoice

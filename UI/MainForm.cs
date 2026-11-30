@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>The display control panel and its configuration pages.</summary>
 internal sealed class MainForm : Form
@@ -20,7 +20,7 @@ internal sealed class MainForm : Form
     private readonly CheckBox _showAll = new() { Text = "Show all rates", AutoSize = true };
     private readonly Label _displayStatus = TextLabel("", muted: true);
     private readonly ThemedSlider _bri = new() { Minimum = 0, Maximum = 100, SmallChange = 5, LargeChange = 10, Dock = DockStyle.Fill, Height = 44, AccessibleName = "Brightness" };
-    private readonly Label _briValue = TextLabel("", size: 14);
+    private readonly Label _briValue = new() { AutoSize = true, Margin = Padding.Empty, Font = Theme.Font(14), Tag = "light", ForeColor = Theme.Light };
     private readonly Label _briInfo = TextLabel("", muted: true);
     private readonly Button _briDown, _briUp;
     private readonly Toggle _auto = new() { Text = "", AccessibleName = "Enable auto power-saver" };
@@ -55,7 +55,7 @@ internal sealed class MainForm : Form
     public MainForm(TrayApp app)
     {
         _app = app;
-        Text = "HzSwitcher";
+        Text = "ScreenPace";
         Font = Theme.Font();
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -246,7 +246,7 @@ internal sealed class MainForm : Form
 
     private void WireEvents()
     {
-        _tips.SetToolTip(_monitor, "Monitor controlled by HzSwitcher");
+        _tips.SetToolTip(_monitor, "Monitor controlled by ScreenPace");
         _tips.SetToolTip(_showAll, "Include rates below 60 Hz and near-duplicate rates like 59 or 119");
         _tips.SetToolTip(_auto, "Drop to the saver rate when idle or watching video; restore when you're back");
         _tips.SetToolTip(_idle, "Minutes of no input, or of video playing with no input, before dropping");
@@ -256,7 +256,7 @@ internal sealed class MainForm : Form
         _tips.SetToolTip(_saverBri, "Brightness while the saver is active; your level returns afterwards");
         _tips.SetToolTip(_profilesOn, "Switch rates automatically based on which app is in front");
         _tips.SetToolTip(_notify, "Show a Windows notification on automatic changes");
-        _tips.SetToolTip(_briRestore, "Re-apply the last brightness you set when HzSwitcher starts");
+        _tips.SetToolTip(_briRestore, "Re-apply the last brightness you set when ScreenPace starts");
 
         _monitor.SelectedIndexChanged += (_, _) =>
         {
@@ -319,7 +319,7 @@ internal sealed class MainForm : Form
         {
             e.Cancel = true;
             Hide();
-            if (!_hintShown) { _hintShown = true; _app.Hint("HzSwitcher is still running", "Use the tray icon to reopen it, or Exit app to quit."); }
+            if (!_hintShown) { _hintShown = true; _app.Hint("ScreenPace is still running", "Use the tray icon to reopen it, or Exit app to quit."); }
             return;
         }
         SaveWindowPosition();
@@ -476,11 +476,14 @@ internal sealed class MainForm : Form
         }
         finally { _loading = wasLoading; }
         _bri.Enabled = _briDown.Enabled = _briUp.Enabled = brightness.IsSupported;
+        _bri.FillColor = Theme.Light;
         _briRestore.Enabled = brightness.IsSupported;
         _saverBri.Enabled = brightness.IsSupported && _app.Settings.AutoEnabled;
         _briInfo.Text = !brightness.IsSupported ? "This monitor does not allow brightness control."
             : brightness.Mode == BrightnessMode.Software ? "Software dimming: does not change the backlight.\nEnable DDC/CI in the monitor menu for backlight control. May conflict with Night light or HDR." : "";
         _briInfo.Visible = _briInfo.Text.Length > 0;
+        _briInfo.Tag = brightness.Mode == BrightnessMode.Software ? "warning" : "muted";
+        _briInfo.ForeColor = brightness.Mode == BrightnessMode.Software ? Theme.Warn : Theme.TextMuted;
     }
 
     private void StepBrightness(int delta)
@@ -512,16 +515,20 @@ internal sealed class MainForm : Form
         _pauseAction.Text = _app.Pause.IsPaused ? "Resume" : "Pause…";
         _pauseStatus.Text = _app.Pause.IsPaused ? _app.Pause.Description : "";
         _pauseStatus.Visible = _app.Pause.IsPaused;
+        _pauseStatus.Tag = "warning";
+        _pauseStatus.ForeColor = Theme.Warn;
         _retryRestore.Visible = _app.Pause.RestorationPending;
         _status.Text = _app.Auto.Status;
         _status.Visible = !_app.Pause.IsPaused;
         _bar.Visible = !_app.Pause.IsPaused && _app.Settings.AutoEnabled && _app.Auto.Progress > 0;
         _bar.Set(_app.Auto.Progress, _app.Auto.State == SaverState.Saver ? Theme.Saver : Theme.Accent);
         bool saver = _app.Auto.State == SaverState.Saver;
+        _status.Tag = saver ? "saver" : "muted";
+        _status.ForeColor = saver ? Theme.Saver : Theme.TextMuted;
         _displayStatus.Text = _rateError ?? (_app.Pause.IsPaused ? _app.Pause.Description : saver ? "Saver active: " + _app.Display.GetCurrentHz() + " Hz; " + _app.Auto.RestoreHz + " Hz returns on activity."
             : _app.Profiles.ActiveProcess != null ? "App profile: " + _app.Profiles.ActiveProcess : "");
-        _displayStatus.Tag = _rateError != null ? "error" : "muted";
-        _displayStatus.ForeColor = _rateError != null ? Theme.DangerText : Theme.TextMuted;
+        _displayStatus.Tag = _rateError != null ? "error" : _app.Pause.IsPaused ? "warning" : saver ? "saver" : "muted";
+        _displayStatus.ForeColor = _rateError != null ? Theme.DangerText : _app.Pause.IsPaused ? Theme.Warn : saver ? Theme.Saver : Theme.TextMuted;
     }
 
     internal static Label TextLabel(string text, bool muted = false, float size = 10.5f, bool bold = false) => new()

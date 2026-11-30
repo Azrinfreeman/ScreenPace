@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
+using ScreenPace.Services;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 internal sealed class PauseClock : TimeProvider, IClock
 {
@@ -18,7 +18,7 @@ internal sealed class PauseClock : TimeProvider, IClock
 internal sealed class ReliabilityLogScope : IDisposable
 {
     private readonly string _previous = Log.Dir;
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "HzSwitcherReliability-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "ScreenPaceReliability-" + Guid.NewGuid().ToString("N"));
     public ReliabilityLogScope() => Log.Dir = _directory;
     public void Dispose()
     {

@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>A switch with a text label. Behaves like a CheckBox (Checked, CheckedChanged, Space to toggle).</summary>
 internal sealed class Toggle : CheckBox

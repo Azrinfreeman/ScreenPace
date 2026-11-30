@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace HzSwitcher.Native;
+namespace ScreenPace.Native;
 
 internal static class ShellApi
 {

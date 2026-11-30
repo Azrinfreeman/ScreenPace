@@ -1,6 +1,11 @@
 """Render actual production WinForms views with safe, isolated state adapters."""
 from pathlib import Path
-import json, shutil, subprocess, tempfile
+import argparse, json, shutil, subprocess, tempfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--qa', action='store_true')
+parser.add_argument('--desktop-qa', action='store_true')
+options = parser.parse_args()
 
 project = Path(__file__).resolve().parents[1]
 root = project.parents[2]
@@ -9,9 +14,9 @@ shutil.copyfile(project/'capture/Capture.cs.txt', work/'Capture.cs')
 files = [p for p in root.rglob('*.cs') if not any(x in ('bin','obj','artifacts','tests','.git') for x in p.relative_to(root).parts) and p.name not in ('Program.cs','TrayApp.cs')]
 items = ''.join(f'<Compile Include="{p}" />' for p in files)
 (work/'Capture.csproj').write_text(f'''<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable><Version>1.8.0</Version><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ApplicationIcon>{root/'Assets/app.ico'}</ApplicationIcon></PropertyGroup><ItemGroup><Compile Include="Capture.cs"/>{items}<PackageReference Include="NAudio" Version="2.2.1"/><PackageReference Include="System.Management" Version="10.0.0"/></ItemGroup></Project>''', encoding='utf-8')
-output = project/'public/screens'
+output = project.parent/'qa/desktop-layout' if options.desktop_qa else project.parent/'qa/color-system' if options.qa else project/'public/screens'
 output.mkdir(parents=True, exist_ok=True)
-subprocess.run(['dotnet','run','--project',str(work/'Capture.csproj'),'--',str(output)], check=True)
+subprocess.run(['dotnet','run','--project',str(work/'Capture.csproj'),'--',str(output)] + (['--desktop-qa'] if options.desktop_qa else ['--qa'] if options.qa else []), check=True)
 from PIL import Image
 Image.open(root/'Assets/app.ico').save(project/'public/icon.png')
 print(json.dumps({'captureProject':str(work),'output':str(output)}, indent=2))

@@ -1,9 +1,9 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI;
+using ScreenPace.UI.Controls;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 public sealed class BrightnessDiagnosticsTests : IDisposable
 {

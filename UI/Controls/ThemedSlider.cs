@@ -1,10 +1,18 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>Horizontal slider with an accent fill and round thumb. Same shape of API as TrackBar.</summary>
 internal sealed class ThemedSlider : Control
 {
     private int _min, _max = 100, _value;
     private bool _hover, _drag;
+    private Color _fillColor = Color.Empty;
+
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Color FillColor
+    {
+        get => Theme.HighContrast ? SystemColors.Highlight : _fillColor.IsEmpty ? Theme.Accent : _fillColor;
+        set { _fillColor = value; Invalidate(); }
+    }
 
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int SmallChange { get; set; } = 5;
@@ -142,13 +150,13 @@ internal sealed class ThemedSlider : Control
         float th = Theme.Dp(this, 4);
         float x = ThumbX;
         var track = new RectangleF(Pad, cy - th / 2, Width - 2 * Pad, th);
-        Color fill = Enabled ? Theme.Accent : Theme.TextMuted;
+        Color fill = Enabled ? FillColor : Theme.TextMuted;
         Gfx.FillRound(g, track, th / 2, Theme.Track);
         if (x > Pad) Gfx.FillRound(g, new RectangleF(Pad, track.Top, x - Pad, th), th / 2, fill);
 
         float r = Theme.Dp(this, _drag || _hover ? 9 : 8);
         var thumb = new RectangleF(x - r, cy - r, 2 * r, 2 * r);
-        using (var b = new SolidBrush(Enabled ? Theme.Text : Theme.TextMuted)) g.FillEllipse(b, thumb);
+        using (var b = new SolidBrush(fill)) g.FillEllipse(b, thumb);
         using (var p = new Pen(fill, 2f)) g.DrawEllipse(p, thumb);
         if (Focused && ShowFocusCues)
         {

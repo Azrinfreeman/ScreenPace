@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
-using HzSwitcher.UI.Controls;
+using ScreenPace.Services;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Edit up to six named presets. A blank name removes the row.</summary>
 internal sealed class PresetsForm : DialogShell

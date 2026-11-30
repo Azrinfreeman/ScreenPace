@@ -1,6 +1,6 @@
-using HzSwitcher.UI.Controls;
+using ScreenPace.UI.Controls;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Owned editor with a scrolling body and a reachable Save/Cancel footer.</summary>
 internal abstract class DialogShell : Form
@@ -34,14 +34,21 @@ internal abstract class DialogShell : Form
         _error.Padding = new Padding(24, 8, 24, 8);
         _error.Visible = false;
         _error.AccessibleRole = AccessibleRole.Alert;
-        var head = new Label { Text = intro ?? "", AutoSize = true, Dock = DockStyle.Top,
+        var head = new Label { Text = intro ?? "", AutoSize = false, Dock = DockStyle.Top,
             ForeColor = Theme.TextMuted, Tag = "muted", Padding = new Padding(24, 20, 24, 0),
-            MaximumSize = new Size(clientSize96.Width, 0), Visible = !string.IsNullOrEmpty(intro) };
+            Visible = !string.IsNullOrEmpty(intro) };
+        void FitIntro()
+        {
+            int width = Math.Max(1, ClientSize.Width - head.Padding.Horizontal);
+            head.Height = TextRenderer.MeasureText(head.Text, head.Font, new Size(width, int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + head.Padding.Vertical;
+        }
         ClientSizeChanged += (_, _) =>
         {
-            head.MaximumSize = new Size(Math.Max(1, ClientSize.Width), 0);
+            FitIntro();
             _error.MaximumSize = new Size(Math.Max(1, ClientSize.Width), 0);
         };
+        head.FontChanged += (_, _) => FitIntro();
         SaveButton.Click += (_, _) =>
         {
             ClearError();
@@ -55,6 +62,7 @@ internal abstract class DialogShell : Form
         Controls.Add(head);
         Controls.Add(_error);
         Controls.Add(bar);
+        FitIntro();
         Body.TabIndex = 0;
         bar.TabIndex = 1;
         Shown += (_, _) => Theme.FitWorkingArea(this);

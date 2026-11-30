@@ -1,7 +1,7 @@
-using HzSwitcher.Native;
-using HzSwitcher.Services;
+using ScreenPace.Native;
+using ScreenPace.Services;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 // A real hollow region: the center has no HWND surface to intercept another app's clicks.
 internal sealed class AlwaysOnTopBorderWindow : Form

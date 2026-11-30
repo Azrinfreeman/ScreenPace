@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
-    <RootNamespace>HzSwitcher.Tests</RootNamespace>
+    <RootNamespace>ScreenPace.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\HzSwitcher.csproj" />
+    <ProjectReference Include="..\..\ScreenPace.csproj" />
   </ItemGroup>
 
 </Project>

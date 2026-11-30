@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>Whole-number input with − and + buttons. Type digits, use Up/Down or the wheel, or click the buttons.</summary>
 internal sealed class NumberBox : Control

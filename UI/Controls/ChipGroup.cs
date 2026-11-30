@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI.Controls;
+namespace ScreenPace.UI.Controls;
 
 /// <summary>A wrapping row of single-choice chips; arrow keys move between them.</summary>
 internal sealed class ChipGroup : FlowLayoutPanel

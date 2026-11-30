@@ -1,7 +1,7 @@
-using HzSwitcher.Services;
-using HzSwitcher.Native;
+using ScreenPace.Services;
+using ScreenPace.Native;
 
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 internal sealed class WindowPinMenu : IDisposable
 {
@@ -34,7 +34,7 @@ internal sealed class WindowPinMenu : IDisposable
             Enabled = enabled() && (owned || !state.Value.Topmost) };
         toggle.Click += (_, _) => { if (enabled()) feedback(pins.Toggle(target)); };
         _menu.Items.Add(toggle);
-        if (state.Value.Topmost && !owned) _menu.Items.Add(new ToolStripMenuItem("Already on top outside HzSwitcher") { Enabled = false });
+        if (state.Value.Topmost && !owned) _menu.Items.Add(new ToolStripMenuItem("Already on top outside ScreenPace") { Enabled = false });
         _menu.Items.Add("Unpin all", null, (_, _) => { if (enabled()) unpinAll(); }).Enabled = pins.Count > 0;
         _menu.Items.Add(new ToolStripSeparator());
         if (frameMenu)

@@ -1,4 +1,4 @@
-namespace HzSwitcher.UI;
+namespace ScreenPace.UI;
 
 /// <summary>Thin rounded progress bar used for the idle countdown and the restore window.</summary>
 internal sealed class SaverBar : Control
@@ -28,8 +28,8 @@ internal sealed class SaverBar : Control
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         var r = new RectangleF(0, 0, Width, Height);
         float radius = r.Height / 2;
-        HzSwitcher.UI.Controls.Gfx.FillRound(g, r, radius, Theme.Track);
+        ScreenPace.UI.Controls.Gfx.FillRound(g, r, radius, Theme.Track);
         float w = r.Width * (float)_value;
-        if (w > 0) HzSwitcher.UI.Controls.Gfx.FillRound(g, new RectangleF(0, 0, Math.Max(w, r.Height), r.Height), radius, _fill);
+        if (w > 0) ScreenPace.UI.Controls.Gfx.FillRound(g, new RectangleF(0, 0, Math.Max(w, r.Height), r.Height), radius, _fill);
     }
 }

@@ -1,7 +1,7 @@
-using HzSwitcher.Native;
+using ScreenPace.Native;
 using System.Runtime.InteropServices;
 
-namespace HzSwitcher.Services;
+namespace ScreenPace.Services;
 
 /// <summary>Reads and changes the refresh rate of the primary monitor at its current resolution.</summary>
 public record MonitorInfo(string Device, string Label, bool Primary);

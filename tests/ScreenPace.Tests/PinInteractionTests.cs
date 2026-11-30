@@ -1,9 +1,9 @@
-using HzSwitcher.Native;
-using HzSwitcher.Services;
-using HzSwitcher.UI;
+using ScreenPace.Native;
+using ScreenPace.Services;
+using ScreenPace.UI;
 using Xunit;
 
-namespace HzSwitcher.Tests;
+namespace ScreenPace.Tests;
 
 public class PinInteractionTests
 {
@@ -187,7 +187,7 @@ public class PinInteractionTests
     }
     private sealed class NativeWindowScope : NativeWindow, IDisposable
     {
-        public NativeWindowScope() => CreateHandle(new CreateParams { Caption = "HzSwitcher gameplay regression", ClassName = "STATIC",
+        public NativeWindowScope() => CreateHandle(new CreateParams { Caption = "ScreenPace gameplay regression", ClassName = "STATIC",
             Style = 0x10CF0000, ExStyle = 0x08000080, X = 100, Y = 100, Width = 400, Height = 300 });
         public void Dispose() => DestroyHandle();
     }

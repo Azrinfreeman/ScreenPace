@@ -2,6 +2,8 @@
 
 ## Brief and execution decisions
 
+Palette refresh (2026-10-29): recaptured production UI after the approved color-system implementation. Film tokens now read capture-generated `public/screens/brand.json`. Landscape, vertical, README poster, and capture contact sheet were refreshed. Both exports retain 1,650 video frames at 30 fps; AAC tail padding was trimmed to 55.00 seconds while copying the video stream. The earlier 57-second film and its source archive remain historical artifacts.
+
 Mode: **custom autonomous**, selected by the user. The creative director owns storyboard, music, visual choices and production through delivery. The requested outputs are 55 seconds, exactly 1,650 frames at 30 fps, H.264 MP4 at 1920×1080 and 1080×1920, plus editable Remotion source. Local output directory: `artifacts/trailer-55s/`. The existing 57-second trailer is retained.
 
 Audience: Windows users who choose refresh rates for work, video and games. Core promise: clear, accessible control of a selected display, with optional automation. No FPS, latency, compatibility, battery-life or energy benchmarks. Newly implemented pause/diagnostics are source-build features; footage is not represented as the installed release.

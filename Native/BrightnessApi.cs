@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace HzSwitcher.Native;
+namespace ScreenPace.Native;
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct RECT

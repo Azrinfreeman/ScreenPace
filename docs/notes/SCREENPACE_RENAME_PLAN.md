@@ -2,7 +2,7 @@
 
 Verification: The Release build has zero warnings and all 160 tests pass. A copy of v1.8.0 data migrated byte-for-byte and loaded its saved per-monitor brightness. The Release executable showed the legacy-instance dialog while v1.8.0 was running. The per-user installer checks are recorded in section 4.
 
-Screenshots from an isolated Phase 1 run: [window](artifacts/rename-verification/screenpace-window.png), [tray tooltip](artifacts/rename-verification/screenpace-tray-tooltip.png), and [tray menu](artifacts/rename-verification/screenpace-tray-menu.png).
+Screenshots from an isolated Phase 1 run: [window](../../artifacts/rename-verification/screenpace-window.png), [tray tooltip](../../artifacts/rename-verification/screenpace-tray-tooltip.png), and [tray menu](../../artifacts/rename-verification/screenpace-tray-menu.png).
 
 Notes from Phase 1:
 - Phase 2 handles legacy settings and startup registration in `Services/UpgradeMigration.cs`.

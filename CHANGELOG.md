@@ -77,4 +77,4 @@ Brightness control.
 
 ## 1.3.1 and earlier
 
-Not documented here. See `IMPLEMENTATION_PLAN.md` and `FLICKER_REDUCTION.md` for the state of the app at 1.3.x.
+Not documented here. See `docs/notes/IMPLEMENTATION_PLAN.md` and `docs/notes/FLICKER_REDUCTION.md` for the state of the app at 1.3.x.

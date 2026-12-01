@@ -6,6 +6,8 @@ ScreenPace sits in the notification area. It runs your monitor at a high refresh
 
 `C#` `.NET 10` `WinForms` `Win32 API` `DDC/CI` `xUnit` `Inno Setup`
 
+[![CI](https://github.com/Azrinfreeman/ScreenPace/actions/workflows/ci.yml/badge.svg)](https://github.com/Azrinfreeman/ScreenPace/actions/workflows/ci.yml)
+
 [**⬇️ Download for Windows (v2.0.0)**](https://github.com/Azrinfreeman/ScreenPace/releases/latest) · Windows 10 or 11, x64 · .NET runtime included
 
 | Main window | Tray menu |
